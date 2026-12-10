@@ -47,16 +47,15 @@ st.markdown(
 # Model loading
 # --------------------------------------------------------------------------- #
 @st.cache_resource
-def load_bundle(path: str, mtime: float) -> dict:
-    """`mtime` is part of the cache key so retraining refreshes the app."""
-    return joblib.load(path)
+def load_bundle():
+    try:
+        return joblib.load(MODEL_PATH)
+    except Exception:
+        import subprocess, sys
+        subprocess.run([sys.executable, "train_model.py"], check=True)
+        return joblib.load(MODEL_PATH)
 
-
-if not MODEL_PATH.exists():
-    st.error("`churn_model.pkl` not found. Run `python train_model.py` first, then reload this page.")
-    st.stop()
-
-bundle = load_bundle(str(MODEL_PATH), MODEL_PATH.stat().st_mtime)
+bundle = load_bundle()
 pipe = bundle["pipeline"]
 cats = bundle["categories"]
 ranges = bundle["numeric_ranges"]
